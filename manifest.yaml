@@ -1,0 +1,97 @@
+# manifest.yaml
+# Place this file in your private GitHub repo at the path
+# configured during install (default: manifest.yaml).
+#
+# The agent diffs this against its SQLite state on startup
+# and on manual `node agent.js --update`.
+# ──────────────────────────────────────────────────────────────
+
+manifest_version: "1.0.0"
+min_agent_version: "1.0.0"   # agents older than this will warn before syncing
+
+tools:
+
+  # CLI tools installed via apt (or custom install command)
+  cli:
+    - name: ripgrep
+      install: "apt-get install -y ripgrep"
+      version: ">=14.0"
+
+    - name: fd-find
+      install: "apt-get install -y fd-find"
+
+    - name: jq
+      install: "apt-get install -y jq"
+
+    - name: gh
+      install: |
+        curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+          | sudo dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg
+        echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] \
+          https://cli.github.com/packages stable main" \
+          | sudo tee /etc/apt/sources.list.d/github-cli.list > /dev/null
+        sudo apt update && sudo apt install -y gh
+
+    - name: awscli
+      install: |
+        sudo apt-get install -y unzip
+        curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o /tmp/awscliv2.zip
+        unzip -q /tmp/awscliv2.zip -d /tmp
+        sudo /tmp/aws/install
+        rm -rf /tmp/awscliv2.zip /tmp/aws
+      version: ">=2.0"
+
+  # npm global packages
+  npm:
+    - name: "@anthropic-ai/claude-code"
+      version: "latest"
+
+    - name: "typescript"
+      version: "latest"
+
+    - name: "prettier"
+      version: "latest"
+
+  # Python packages (pip3)
+  pip:
+    - name: "jira>=3.5"
+    - name: "PyYAML"
+    - name: "requests"
+
+# API integrations — these prompt for a credential if not already stored
+api_integrations:
+  - name: "Jira"
+    key_name: "JIRA_API_TOKEN"
+    description: "Jira Cloud API token"
+    docs: "https://id.atlassian.com/manage-profile/security/api-tokens"
+    required: true
+
+  - name: "GitHub"
+    key_name: "GH_TOKEN"
+    description: "GitHub personal access token (repo scope)"
+    docs: "https://github.com/settings/tokens"
+    required: true
+
+  - name: "Slack"
+    key_name: "SLACK_BOT_TOKEN"
+    description: "Slack bot token for notifications"
+    docs: "https://api.slack.com/apps"
+    required: false
+
+  - name: "PlanTokenEndpoint"
+    key_name: "PLAN_TOKEN_ENDPOINT"
+    description: "API Gateway base URL for plan token issuance/verification (prompt injection prevention)"
+    config_key: "plan_token_endpoint"
+    required: false
+
+  - name: "PlanTokenApiKey"
+    key_name: "PLAN_TOKEN_API_KEY"
+    description: "x-api-key for the plan token API Gateway endpoint"
+    config_key: "plan_token_api_key"
+    required: false
+
+  # Add new integrations here — agent will prompt for key on next sync
+  # - name: "Linear"
+  #   key_name: "LINEAR_API_KEY"
+  #   description: "Linear API key"
+  #   required: false

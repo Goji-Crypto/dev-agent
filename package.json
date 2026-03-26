@@ -1,0 +1,22 @@
+{
+  "name": "dev-agent",
+  "version": "1.0.0",
+  "description": "Autonomous Jira dev agent powered by Claude Code",
+  "main": "agent.js",
+  "scripts": {
+    "start":  "node agent.js",
+    "update": "node agent.js --update",
+    "status": "node agent.js --status",
+    "verify": "node agent.js --verify",
+    "health": "python3 scripts/health-check.py"
+  },
+  "dependencies": {
+    "better-sqlite3": "^9.4.3",
+    "chalk":          "^5.3.0",
+    "js-yaml":        "^4.1.0",
+    "node-fetch":     "^3.3.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

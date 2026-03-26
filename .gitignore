@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Database (contains encrypted credentials)
+data/
+
+# Encryption salt (machine-specific — must never be committed)
+config/.salt
+
+# Runtime
+*.log
